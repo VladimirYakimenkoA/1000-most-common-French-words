@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#d97706">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>French Flashcards</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+  <header class="header">
+    <h1 class="header-title">French Flashcards</h1>
+    <div class="header-right">
+      <span class="due-badge" id="due-badge" title="Cards due today">0</span>
+      <button class="theme-toggle" id="theme-toggle" title="Toggle dark/light theme" aria-label="Toggle theme">
+        <span class="theme-icon" id="theme-icon">&#9790;</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="study" id="tab-study">Study</button>
+    <button class="tab" data-tab="stats" id="tab-stats">Stats</button>
+    <button class="tab" data-tab="settings" id="tab-settings">Settings</button>
+  </nav>
+
+  <div class="progress-bar-container" id="progress-bar-container">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <main>
+    <section class="container" id="study-container">
+      <div class="session-complete" id="session-complete" style="display:none;">
+        <h2>Session Complete!</h2>
+        <div class="session-stats" id="session-stats"></div>
+        <button class="btn btn-primary" id="btn-new-session">Start New Session</button>
+      </div>
+
+      <div class="empty-session" id="empty-session" style="display:none;">
+        <h2>No Cards Due</h2>
+        <p>You have no cards to review right now. Come back later or start a new session with fresh cards.</p>
+        <button class="btn btn-primary" id="btn-force-session">Study New Cards</button>
+      </div>
+
+      <div class="card-area" id="card-area">
+        <div class="card-counter" id="card-counter"></div>
+        <div class="session-progress" id="session-progress"></div>
+        <div class="card" id="card">
+          <div class="card-inner" id="card-inner">
+            <div class="card-front">
+              <span class="pos-badge" id="pos-badge"></span>
+              <span class="card-word" id="card-french"></span>
+              <button class="btn-speak" id="btn-speak-front" title="Listen (S)" aria-label="Speak word">&#128264;</button>
+              <span class="card-hint">Click or press Space to flip</span>
+            </div>
+            <div class="card-back">
+              <span class="card-label">English</span>
+              <span class="card-word" id="card-english"></span>
+              <button class="btn-speak" id="btn-speak-back" title="Listen (S)" aria-label="Speak word">&#128264;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rating-buttons" id="rating-buttons">
+          <button class="btn btn-again" data-rating="0">Again<span class="key-hint">1</span></button>
+          <button class="btn btn-hard" data-rating="1">Hard<span class="key-hint">2</span></button>
+          <button class="btn btn-good" data-rating="2">Good<span class="key-hint">3</span></button>
+          <button class="btn btn-easy" data-rating="3">Easy<span class="key-hint">4</span></button>
+        </div>
+
+        <div class="nav-buttons">
+          <button class="btn btn-nav" id="btn-prev" title="Previous card (Left arrow)">&larr;</button>
+          <button class="btn btn-nav" id="btn-next" title="Next card (Right arrow)">&rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="stats-container" style="display:none;">
+      <h2>Your Progress</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Words Seen</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-mastered">0</div>
+          <div class="stat-label">Mastered</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-due">0</div>
+          <div class="stat-label">Due Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+      </div>
+      <div class="stats-breakdown">
+        <h3>Progress Breakdown</h3>
+        <div class="breakdown-bar-container">
+          <div class="breakdown-bar" id="breakdown-bar">
+            <div class="breakdown-segment mastered-seg" id="seg-mastered"></div>
+            <div class="breakdown-segment learning-seg" id="seg-learning"></div>
+            <div class="breakdown-segment new-seg" id="seg-new"></div>
+          </div>
+        </div>
+        <div class="breakdown-legend">
+          <span class="legend-item"><span class="legend-dot mastered-dot"></span> Mastered</span>
+          <span class="legend-item"><span class="legend-dot learning-dot"></span> Learning</span>
+          <span class="legend-item"><span class="legend-dot new-dot"></span> New</span>
+        </div>
+      </div>
+
+      <div class="word-grid-section">
+        <h3>All 1000 Words</h3>
+        <div class="word-grid" id="word-grid"></div>
+        <div class="word-grid-legend">
+          <span class="legend-item"><span class="legend-dot again-dot"></span> Again</span>
+          <span class="legend-item"><span class="legend-dot hard-dot"></span> Hard</span>
+          <span class="legend-item"><span class="legend-dot good-dot"></span> Good</span>
+          <span class="legend-item"><span class="legend-dot easy-dot"></span> Easy</span>
+          <span class="legend-item"><span class="legend-dot unseen-dot"></span> Not seen</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="settings-container" style="display:none;">
+      <h2>Settings</h2>
+      <div class="settings-group">
+        <label class="settings-label" for="voice-select">French Voice</label>
+        <select class="settings-select" id="voice-select">
+          <option value="">Loading voices...</option>
+        </select>
+        <button class="btn btn-refresh" id="btn-voice-refresh" title="Reload available voices">&#8635;</button>
+        <button class="btn btn-preview" id="btn-voice-preview">Preview</button>
+      </div>
+      <div class="settings-group">
+        <label class="settings-label" for="speed-range">Speech Speed</label>
+        <div class="range-row">
+          <span class="range-label">Slow</span>
+          <input type="range" id="speed-range" min="0.5" max="1.5" step="0.05" value="0.85" class="settings-range">
+          <span class="range-label">Fast</span>
+        </div>
+        <div class="range-value" id="speed-value">0.85</div>
+      </div>
+      <div class="settings-group">
+        <label class="settings-label" for="auto-speak-toggle">Auto-speak new cards</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="auto-speak-toggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-group">
+        <label class="settings-label" for="new-cards-range">New cards per session</label>
+        <div class="range-row">
+          <span class="range-label">5</span>
+          <input type="range" id="new-cards-range" min="5" max="50" step="5" value="10" class="settings-range">
+          <span class="range-label">50</span>
+        </div>
+        <div class="range-value" id="new-cards-value">10</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Space: Flip &middot; 1-4: Rate &middot; &larr;&rarr;: Navigate &middot; S: Listen</span>
+  </footer>
+
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Register service worker for PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => console.log('SW registered'))
+        .catch(err => console.log('SW registration failed:', err));
+    }
+  </script>
+</body>
+</html>
